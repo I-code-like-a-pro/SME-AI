@@ -91,7 +91,8 @@ function wordsToDigits(input: string): string {
     million: 1000000,
   };
 
-  const tokens = input.toLowerCase().split(/[^a-z0-9]+/);
+  // Split on whitespace only, so decimals ("3.50") and currency ("$50") survive
+  const tokens = input.toLowerCase().split(/\s+/);
   let resultParts: (string | number)[] = [];
   let current = 0;
   let inNumber = false;
@@ -107,22 +108,25 @@ function wordsToDigits(input: string): string {
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
     if (!t) continue;
-    if (SMALL.hasOwnProperty(t)) {
-      current += SMALL[t];
+    // Number words are matched without punctuation ("fifty," -> "fifty");
+    // tokens with digits ("3.50", "$50") are never number words
+    const w = /\d/.test(t) ? "" : t.replace(/[^a-z]/g, "");
+    if (SMALL.hasOwnProperty(w)) {
+      current += SMALL[w];
       inNumber = true;
       continue;
     }
-    if (TENS.hasOwnProperty(t)) {
-      current += TENS[t];
+    if (TENS.hasOwnProperty(w)) {
+      current += TENS[w];
       inNumber = true;
       continue;
     }
-    if (t === "and") {
+    if (w === "and") {
       continue;
     }
-    if (SCALE.hasOwnProperty(t)) {
+    if (SCALE.hasOwnProperty(w)) {
       if (!inNumber) current = 1;
-      current = current * SCALE[t];
+      current = current * SCALE[w];
       inNumber = true;
       continue;
     }

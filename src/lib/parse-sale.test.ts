@@ -62,6 +62,14 @@ describe("parseSaleInput", () => {
       expect(parseSaleInput("milk for 3.50").amount).toBe(3.5);
     });
 
+    it("keeps decimals in currency amounts", () => {
+      expect(parseSaleInput("sold rice $25.75").amount).toBe(25.75);
+    });
+
+    it("reads spoken numbers followed by punctuation", () => {
+      expect(parseSaleInput("sold bread for fifty, thanks").amount).toBe(50);
+    });
+
     it("falls back to the last number when there is no price cue", () => {
       expect(parseSaleInput("gave 3 loaves 250").amount).toBe(250);
     });
